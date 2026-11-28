@@ -1,0 +1,16 @@
+APLICACION DE LOS MONTICULOS EN EL ALGORITMO DE DIJKSTRA
+
+El algoritmo de Dijkstra sirve para encontrar el camino más corto desde un nodo de origen hacia todos los demás nodos de un grafo cuyas aristas tienen pesos que no son negativos (por ejemplo, distancias entre ciudades o el costo de enviar datos entre dos routers de una red).
+
+Su funcionamiento se basa en una idea sencilla: al inicio, la distancia al origen es 0 y la de todos los demás nodos se considera infinita. En cada paso, el algoritmo toma el nodo no visitado que tiene la menor distancia conocida hasta el momento, lo marca como definitivo y revisa a sus vecinos. Si llegar a un vecino pasando por ese nodo resulta más corto que la distancia que se tenía guardada, esa distancia se actualiza (a esto se le llama "relajar" la arista). El proceso se repite hasta que se hayan procesado todos los nodos.
+
+El paso más repetido del algoritmo es justamente "buscar el nodo pendiente con la menor distancia", y es ahí donde el montículo mínimo resulta útil. Si las distancias se guardaran en una lista común, cada búsqueda del mínimo obligaría a recorrer toda la lista, lo que cuesta O(V) por cada nodo, es decir, O(V^2) en total (V es la cantidad de nodos). Con un min-heap, en cambio, el nodo con la menor distancia siempre está en la cima, así que se obtiene con eliminarMin() en O(log V), y cada vez que se encuentra una distancia mejor para un vecino, este se inserta en el montículo con insertar(), también en O(log V).
+
+En la práctica, cada elemento del montículo guarda como clave la distancia acumulada y como dato el nodo al que pertenece, igual que los elementos de este programa guardan una clave numérica y un dato asociado. El algoritmo queda así:
+
+1. Se inserta el nodo de origen en el montículo con distancia 0.
+2. Mientras el montículo no esté vacío, se extrae la cima con eliminarMin(): ese es el nodo pendiente más cercano.
+3. Si ese nodo ya había sido procesado, se ignora (puede aparecer varias veces en el montículo con distancias viejas, ya que este permite claves duplicadas).
+4. Si no, se marca como procesado y, por cada vecino cuya distancia mejore, se guarda la nueva distancia y se inserta el vecino en el montículo.
+
+Gracias al montículo, la complejidad de Dijkstra pasa de O(V^2) a O((V + E) log V), donde E es la cantidad de aristas. En grafos grandes y con pocas conexiones por nodo, como los mapas de carreteras o las redes de computadoras, esto representa una mejora enorme. Por eso los protocolos de enrutamiento como OSPF y las aplicaciones de navegación usan versiones de Dijkstra apoyadas en colas de prioridad, que normalmente se implementan con montículos.
